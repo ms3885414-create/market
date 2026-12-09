@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>المتجر</title><link rel="stylesheet" href="style.css">
-<style>.cart{box-shadow:0 -6px 16px rgba(0,0,0,.25);border-top:3px solid var(--pri)}#cbtn{animation:pls 1.6s infinite}.cart.open #cbtn{animation:none;background:var(--dan)}@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}</style></head><body>
+<style>.cart{bottom:30px;box-shadow:0 -6px 16px rgba(0,0,0,.25);border-top:3px solid var(--pri)}body{padding-bottom:34px}#credit{position:fixed;bottom:0;left:0;right:0;height:30px;line-height:30px;background:var(--card);border-top:1px solid var(--bd);text-align:center;font-size:clamp(10px,3vw,12px);color:var(--mut);z-index:7;white-space:nowrap;overflow:hidden}#credit a{color:var(--pri);font-weight:700;text-decoration:none}#cbtn{animation:pls 1.6s infinite}.cart.open #cbtn{animation:none;background:var(--dan)}@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}</style></head><body>
 <header><h1 id="ttl">🛒 المتاجر</h1></header>
 <img id="logo" class="hid" style="width:100%;max-height:280px;object-fit:contain;background:#fff">
 <main><div id="msg" class="msg hid"></div><div id="shops"></div><input id="q" class="hid" placeholder="🔍 ابحث عن منتج..." style="margin-bottom:10px"><div id="cats" class="cats"></div><div id="grid" class="grid"></div></main>
 <div id="toast" class="hid" style="position:fixed;top:64px;left:10px;right:10px;background:#c0392b;color:#fff;padding:10px 12px;border-radius:8px;z-index:30;text-align:center"></div>
-<div id="ok" class="hid" style="position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1f8a4c;color:#fff;padding:8px 18px;border-radius:99px;z-index:25;font-weight:700;white-space:nowrap">✅ اتضاف للسلة</div>
+<div id="ok" class="hid" style="position:fixed;bottom:116px;left:50%;transform:translateX(-50%);background:#1f8a4c;color:#fff;padding:8px 18px;border-radius:99px;z-index:25;font-weight:700;white-space:nowrap">✅ اتضاف للسلة</div>
 <div id="cart" class="cart hid"><div id="bar" style="display:flex;align-items:center;gap:10px;cursor:pointer"><div style="flex:1"><b id="info"></b></div><button class="btn" id="cbtn" style="flex:none;padding:11px 16px;font-size:15px">عرض السلة وإتمام الطلب ▲</button></div>
 <div id="body" class="hid"><h3 style="margin:12px 0 4px">🛒 سلتك</h3><div id="lines"></div><label>الاسم</label><input id="n"><label>رقم الموبايل</label><input id="p" type="tel">
 <label>العنوان</label><input id="a"><label>ملاحظات</label><input id="t"><button class="btn" id="send" style="width:100%;margin-top:12px">تأكيد الطلب</button></div></div>
@@ -74,4 +74,5 @@ $('send').onclick=async()=>{
   cart={};say('✅ تم استلام طلبك، رقم الطلب: '+data.slice(0,8)+' — هنتواصل معاك قريب.');scrollTo(0,0);loadProducts();
 };
 init();
-</script></body></html>
+</script><div id="credit">تصميم وتطوير البرمجيات بواسطة المهندس محمود سيد | 📞 <a href="tel:+201008534246">01008534246</a></div>
+</body></html>
