@@ -31,6 +31,11 @@
 <section id="se" class="hid"><div class="card"><label>اسم المحل</label><input id="sn"><label>وصف قصير</label><input id="sd">
  <label>الشعار</label><input id="sl" type="file" accept="image/*"><img id="lp" class="th hid" style="width:90px;height:90px;margin-top:8px"><button class="btn" id="ss" style="margin-top:12px">حفظ الإعدادات</button>
  <p>لينك متجرك للزبائن:<br><b id="sk" style="word-break:break-all"></b></p></div>
+ <div class="card"><h3 style="margin-top:0">🔔 إشعارات على الموبايل</h3>
+ <small>علشان يجيلك إشعار بالطلب الجديد حتى لو الموقع مقفول:</small>
+ <ol style="padding-right:18px;line-height:1.9;margin:6px 0"><li>نزّل تطبيق <b>ntfy</b> (مجاني) من متجر تطبيقات موبايلك.</li><li>افتحه واضغط <b>+</b> واكتب اسم القناة ده بالظبط:</li></ol>
+ <div class="row" style="flex-wrap:nowrap"><input id="nt" readonly dir="ltr"><button class="btn g" id="ntc" style="flex:none">نسخ</button></div>
+ <small>اضغط Subscribe، وبعدها جرّب:</small><br><button class="btn" id="ntt" style="margin-top:8px">جرّب الإشعار</button><div id="ntm" class="msg hid"></div></div>
  <div class="card"><h3 style="margin-top:0">تغيير الباسورد</h3>
  <label>الباسورد الحالي</label><input id="op" type="password" autocomplete="current-password">
  <label>الباسورد الجديد (٨ حروف على الأقل)</label><input id="np" type="password" autocomplete="new-password">
@@ -63,7 +68,7 @@ async function gate(){
   $('ttl').textContent='🏪 '+T.name;$('ban').classList.toggle('hid',okT(T));
   $('sn').value=T.name;$('sd').value=T.description||'';$('sk').textContent=link('index.html?s='+T.slug);$('lp').src=T.logo||'';$('lp').classList.toggle('hid',!T.logo);
   try{extraCats=JSON.parse(localStorage.getItem('cats_'+T.id)||'[]')}catch(e){}
-  loadStats();loadProds();loadOrders();startLive();
+  loadStats();loadProds();loadOrders();startLive();loadNotify();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('g',x!==b));
@@ -75,7 +80,7 @@ async function loadStats(){
   $('stats').innerHTML=[['مبيعات اليوم',ag(d0)],['آخر 7 أيام',ag(w0)],['هذا الشهر',ag(m0)],['طلبات جديدة',`<b>${L.filter(o=>o.status==='جديد').length}</b><small>محتاجة متابعة</small>`]].map(x=>`<div class="card"><small>${x[0]}</small>${x[1]}</div>`).join('');
 }
 async function loadProds(){
-  const {data}=await sb.from('products').select('*').order('name');prods=data||[];fillCats($('fc').value);renderProds();
+  const {data}=await sb.from('products').select('*').eq('tenant_id',T.id).order('name');prods=data||[];fillCats($('fc').value);renderProds();
 }
 function renderProds(){
   const qv=norm($('ps').value),noimg=$('pn').checked;
@@ -208,6 +213,10 @@ $('bi').onclick=async()=>{
   }
   showm(`تم رفع ${ok} صورة.`+(miss.length?` مااتربطش: ${miss.join('، ')}`:''));$('bf').value='';$('bi').disabled=false;loadProds();
 };
+const ntmsg=t=>{$('ntm').textContent=t;$('ntm').classList.remove('hid')};
+async function loadNotify(){const {data}=await sb.from('tenant_notify').select('topic').maybeSingle();$('nt').value=data?data.topic:'شغّل notifications_setup.sql الأول'}
+$('ntc').onclick=async()=>{try{await navigator.clipboard.writeText($('nt').value);ntmsg('اتنسخ ✅')}catch(e){$('nt').select()}};
+$('ntt').onclick=async()=>{$('ntt').disabled=true;const {error}=await sb.rpc('test_notify');$('ntt').disabled=false;ntmsg(error?('الخطأ: '+error.message):'اتبعت ✅ شوف موبايلك خلال ثواني')};
 const pmsg=t=>{$('pm').textContent=t;$('pm').classList.toggle('hid',!t)};
 $('cp').onclick=async()=>{
   const o=$('op').value,n=$('np').value;
