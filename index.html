@@ -1,6 +1,15 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>المتجر</title><link rel="stylesheet" href="style.css">
-<style>#dv{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto}#dvbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:3px solid var(--pri);padding:10px 14px;display:flex;gap:8px;z-index:41}#ok{z-index:60!important}.dvimg{width:100%;max-height:62vh;object-fit:contain;background:#fff;border-radius:12px}.dvd{white-space:pre-wrap;line-height:1.9}.open-hint{cursor:pointer}
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>المتجر</title><link rel="stylesheet" href="style.css?v=8">
+<style>
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+.grid .card{padding:8px!important;display:flex;flex-direction:column;min-width:0}
+.grid img.pimg{display:block!important;width:100%!important;height:clamp(120px,38vw,190px)!important;aspect-ratio:auto!important;max-height:none!important;object-fit:contain!important;background:#fff!important;border-radius:10px!important}
+.grid div.pimg{width:100%!important;height:clamp(120px,38vw,190px)!important;aspect-ratio:auto!important;max-height:none!important;font-size:44px!important;border-radius:10px!important}
+.grid .card b{font-size:14px!important;line-height:1.35!important;margin:4px 0!important;overflow-wrap:anywhere}
+.grid .pr{font-size:15px}.grid .card small{display:block;margin-bottom:6px}
+.grid .card>button:last-child,.grid .card>.row:last-child{margin-top:auto!important}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#dv{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto}#dvbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:3px solid var(--pri);padding:10px 14px;display:flex;gap:8px;z-index:41}#ok{z-index:60!important}.dvimg{width:100%;max-height:62vh;object-fit:contain;background:#fff;border-radius:12px}.dvd{white-space:pre-wrap;line-height:1.9}.open-hint{cursor:pointer}
 .cart{bottom:30px;box-shadow:0 -6px 16px rgba(0,0,0,.25);border-top:3px solid var(--pri)}body{padding-bottom:34px}#credit{position:fixed;bottom:0;left:0;right:0;height:30px;line-height:30px;background:var(--card);border-top:1px solid var(--bd);text-align:center;font-size:clamp(10px,3vw,12px);color:var(--mut);z-index:7;white-space:nowrap;overflow:hidden}#credit a{color:var(--pri);font-weight:700;text-decoration:none}#cbtn{animation:pls 1.6s infinite}.cart.open #cbtn{animation:none;background:var(--dan)}@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}</style></head><body>
 <header><h1 id="ttl">🛒 المتاجر</h1></header>
 <img id="logo" class="hid" style="width:100%;max-height:280px;object-fit:contain;background:#fff">
