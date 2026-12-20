@@ -76,7 +76,7 @@ function render(){
   $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
   const L=products.filter(p=>(cat==='الكل'||p.category===cat)&&(!qv||norm(p.name).includes(qv)));
   $('grid').innerHTML=L.map(p=>{const kg=p.unit==='kg',vs=hasV(p),ok=p.stock>0;
-    const btns=vs?p.variants.map(v=>{const o=Number(v.s)>0;return `<div class="row" style="flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px"><span style="flex:1;text-align:right"><b>${E(v.l)}</b> <small>— ${money(v.p)}</small></span><button class="btn" style="flex:none;padding:7px 14px" data-id="${p.id}" data-v="${E(v.l)}" data-d="1" ${o?'':'disabled'}>${o?'أضف':'خلص'}</button></div>`}).join('')
+    const btns=vs&&perfumeOn()?`<button class="btn" style="width:100%;margin-top:8px" data-open="${p.id}">اختار الحجم ›</button>`:vs?p.variants.map(v=>{const o=Number(v.s)>0;return `<div class="row" style="flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px"><span style="flex:1;text-align:right"><b>${E(v.l)}</b> <small>— ${money(v.p)}</small></span><button class="btn" style="flex:none;padding:7px 14px" data-id="${p.id}" data-v="${E(v.l)}" data-d="1" ${o?'':'disabled'}>${o?'أضف':'خلص'}</button></div>`}).join('')
       :kg?`<div class="row" style="margin-top:8px;gap:4px">${[['تمن',.125],['ربع',.25],['نص',.5],['كيلو',1]].map(([t,d])=>`<button class="btn g" style="padding:6px 2px;font-size:13px" data-id="${p.id}" data-d="${d}" ${ok?'':'disabled'}>${t}</button>`).join('')}</div>`
       :`<button class="btn" style="width:100%;margin-top:8px" data-id="${p.id}" data-d="1" ${ok?'':'disabled'}>أضف للسلة</button>`;
     const price=vs?'من '+money(Math.min(...p.variants.map(v=>Number(v.p)))):money(p.price)+(kg?' / كيلو':'');
