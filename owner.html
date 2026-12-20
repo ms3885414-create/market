@@ -13,8 +13,11 @@
 <section id="pr" class="hid">
  <div class="card"><h3 id="ft" style="margin-top:0">إضافة صنف</h3>
  <div class="row"><div><label>اسم الصنف</label><input id="fn"></div><div><label>القسم</label><div class="row" style="flex-wrap:nowrap"><select id="fc"></select><button type="button" class="btn g" id="addcat" style="flex:none">➕ قسم</button></div></div></div>
- <div class="row"><div><label>وحدة البيع</label><select id="fu"><option value="piece">بالقطعة</option><option value="kg">بالكيلو (السعر = سعر الكيلو)</option></select></div></div>
- <div class="row"><div><label>السعر</label><input id="fp" type="number" step="0.5" min="0"></div><div><label>الكمية (قطع أو كيلو)</label><input id="fs" type="number" step="0.125" min="0"></div></div>
+ <div class="row" id="unitrow"><div><label>وحدة البيع</label><select id="fu"><option value="piece">بالقطعة</option><option value="kg">بالكيلو (السعر = سعر الكيلو)</option></select></div></div>
+ <div class="row" id="psrow"><div><label>السعر</label><input id="fp" type="number" step="0.5" min="0"></div><div><label>الكمية (قطع أو كيلو)</label><input id="fs" type="number" step="0.125" min="0"></div></div>
+ <label id="fvl" class="hid" style="display:flex;gap:8px;align-items:center;margin:12px 0 6px;color:var(--tx);font-size:14px"><input type="checkbox" id="fv" style="width:auto"> منتج بأحجام مختلفة (زي العطور 30 / 50 / 100 مل) — كل حجم بسعره</label>
+ <div id="vbox" class="hid"><div id="vrows"></div><button type="button" class="btn g" id="addv">➕ حجم</button></div>
+ <div id="fdw" class="hid"><label>الوصف (بيظهر في صفحة تفاصيل المنتج)</label><textarea id="fd" rows="4" placeholder="نوع العطر، المكونات، الثبات، المناسبة..."></textarea></div>
  <label>صورة المنتج</label><input id="fi" type="file" accept="image/*"><img id="prev" class="th hid" style="margin-top:8px;width:90px;height:90px">
  <div class="row" style="margin-top:12px"><button class="btn" id="save">حفظ</button><button class="btn g hid" id="cancel">إلغاء</button></div></div>
  <div class="card"><h3 style="margin-top:0">استيراد من إكسيل</h3>
@@ -65,7 +68,8 @@ async function gate(){
     else $('err').textContent='الحساب ده مش مربوط بمحل. اكتب كود الدعوة وادخل.'}
   $('login').classList.toggle('hid',!!T);$('app').classList.toggle('hid',!T);$('out').classList.toggle('hid',!session);
   if(!T)return;
-  $('ttl').textContent='🏪 '+T.name;$('ban').classList.toggle('hid',okT(T));
+  $('ttl').textContent='🏪 '+T.name;const perf=!!(T.features&&T.features.perfume);$('fvl').style.display=perf?'flex':'none';$('fdw').classList.toggle('hid',!perf);if(!perf){$('fv').checked=false;togV(true)}
+  $('ban').classList.toggle('hid',okT(T));
   $('sn').value=T.name;$('sd').value=T.description||'';$('sk').textContent=link('index.html?s='+T.slug);$('lp').src=T.logo||'';$('lp').classList.toggle('hid',!T.logo);
   try{extraCats=JSON.parse(localStorage.getItem('cats_'+T.id)||'[]')}catch(e){}
   loadStats();loadProds();loadOrders();startLive();loadNotify();
@@ -82,11 +86,18 @@ async function loadStats(){
 async function loadProds(){
   const {data}=await sb.from('products').select('*').eq('tenant_id',T.id).order('name');prods=data||[];fillCats($('fc').value);renderProds();
 }
+const hv=p=>Array.isArray(p.variants)&&p.variants.length>0;let editHadV=false;
+function vrow(l='',p='',s=''){const d=document.createElement('div');d.className='row';d.style.cssText='flex-wrap:nowrap;margin-bottom:6px;align-items:center;gap:6px';
+  d.innerHTML=`<input class="vl" placeholder="الحجم (30 مل)" value="${E(l)}"><input class="vp" type="number" min="0" step="0.5" placeholder="السعر" value="${p}"><input class="vs" type="number" min="0" step="1" placeholder="الكمية" value="${s}"><button type="button" class="btn d" style="flex:none;padding:8px 10px">✕</button>`;
+  d.querySelector('button').onclick=()=>d.remove();$('vrows').appendChild(d)}
+function togV(noPre){const on=$('fv').checked;$('vbox').classList.toggle('hid',!on);$('unitrow').classList.toggle('hid',on);$('psrow').classList.toggle('hid',on);
+  if(on&&!noPre&&!$('vrows').children.length){vrow('30 مل');vrow('50 مل');vrow('100 مل')}}
+const readV=()=>[...$('vrows').children].map(r=>({l:r.querySelector('.vl').value.trim(),p:parseFloat(r.querySelector('.vp').value),s:parseInt(r.querySelector('.vs').value,10)||0})).filter(v=>v.l&&!isNaN(v.p)&&v.p>=0);
 function renderProds(){
   const qv=norm($('ps').value),noimg=$('pn').checked;
   $('pc').textContent='بدون صورة: '+prods.filter(p=>!p.image_url).length+' من '+prods.length;
-  $('pt').innerHTML=prods.filter(p=>(!qv||norm(p.name).includes(qv)||norm(p.category||'').includes(qv))&&(!noimg||!p.image_url)).map(p=>`<tr><td>${p.image_url?`<img class="th" loading="lazy" src="${E(p.image_url)}">`:'<div class="th"></div>'}</td><td>${E(p.name)}<br><small>${E(p.category||'')}</small></td><td>${money(p.price)}${p.unit==='kg'?' / كيلو':''}<br><small>مخزون: ${p.stock}${p.unit==='kg'?' كجم':''}</small></td><td style="white-space:nowrap"><label class="btn g" style="cursor:pointer">📷<input type="file" accept="image/*" capture="environment" class="hid" data-p="${p.id}"></label> <button class="btn g" data-e="${p.id}">تعديل</button> <button class="btn d" data-x="${p.id}">حذف</button></td></tr>`).join('')||'<tr><td>لا توجد أصناف</td></tr>';
-  $('pt').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const p=prods.find(x=>x.id===b.dataset.e);edit=p.id;oldImg=p.image_url;fn.value=p.name;fillCats(p.category||'');fp.value=p.price;fs.value=p.stock;fu.value=p.unit||'piece';fi.value='';
+  $('pt').innerHTML=prods.filter(p=>(!qv||norm(p.name).includes(qv)||norm(p.category||'').includes(qv))&&(!noimg||!p.image_url)).map(p=>`<tr><td>${p.image_url?`<img class="th" loading="lazy" src="${E(p.image_url)}">`:'<div class="th"></div>'}</td><td>${E(p.name)}<br><small>${E(p.category||'')}</small></td><td>${hv(p)?'من '+money(Math.min(...p.variants.map(v=>Number(v.p))))+'<br><small>'+p.variants.length+' أحجام — مخزون: '+p.stock+'</small>':money(p.price)+(p.unit==='kg'?' / كيلو':'')+'<br><small>مخزون: '+p.stock+(p.unit==='kg'?' كجم':'')+'</small>'}</td><td style="white-space:nowrap"><label class="btn g" style="cursor:pointer">📷<input type="file" accept="image/*" capture="environment" class="hid" data-p="${p.id}"></label> <button class="btn g" data-e="${p.id}">تعديل</button> <button class="btn d" data-x="${p.id}">حذف</button></td></tr>`).join('')||'<tr><td>لا توجد أصناف</td></tr>';
+  $('pt').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const p=prods.find(x=>x.id===b.dataset.e);edit=p.id;oldImg=p.image_url;fn.value=p.name;fillCats(p.category||'');fp.value=p.price;fs.value=p.stock;fu.value=p.unit||'piece';fi.value='';$('fd').value=p.description||'';const perf=!!(T.features&&T.features.perfume);editHadV=hv(p);$('vrows').innerHTML='';$('fv').checked=perf&&hv(p);if(perf&&hv(p))p.variants.forEach(v=>vrow(v.l,v.p,v.s));togV(true);
     if(p.image_url){prev.src=p.image_url;prev.classList.remove('hid')}$('ft').textContent='تعديل صنف';$('cancel').classList.remove('hid');scrollTo(0,0)});
   $('pt').querySelectorAll('input[data-p]').forEach(i=>i.onchange=async()=>{
     const f=i.files[0];if(!f)return;const p=prods.find(x=>x.id===i.dataset.p);i.parentElement.firstChild.textContent='⏳';
@@ -95,11 +106,14 @@ function renderProds(){
   $('pt').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('حذف الصنف؟')){const {error}=await sb.from('products').delete().eq('id',b.dataset.x);if(error)alert(error.message);loadProds()}});
 }
 fi.onchange=()=>{if(fi.files[0]){prev.src=URL.createObjectURL(fi.files[0]);prev.classList.remove('hid')}};
-function reset(){edit=null;oldImg=null;[fn,fc,fp,fs,fi].forEach(i=>i.value='');fu.value='piece';prev.classList.add('hid');$('ft').textContent='إضافة صنف';$('cancel').classList.add('hid')}
+function reset(){edit=null;oldImg=null;[fn,fc,fp,fs,fi].forEach(i=>i.value='');fu.value='piece';$('fd').value='';editHadV=false;$('fv').checked=false;$('vrows').innerHTML='';togV(true);prev.classList.add('hid');$('ft').textContent='إضافة صنف';$('cancel').classList.add('hid')}
 $('cancel').onclick=reset;
 $('save').onclick=async()=>{
   const row={name:fn.value.trim(),category:fc.value.trim(),price:parseFloat(fp.value),stock:parseFloat(fs.value),unit:fu.value};
-  if(!row.name||isNaN(row.price)||isNaN(row.stock)){alert('اكتب الاسم والسعر والكمية');return}
+  if($('fv').checked){const vs=readV();if(!row.name||!vs.length){alert('اكتب الاسم وحجم واحد على الأقل بسعره');return}
+    row.variants=vs;row.price=Math.min(...vs.map(v=>v.p));row.stock=vs.reduce((a,v)=>a+v.s,0);row.unit='piece'}
+  else{if(!row.name||isNaN(row.price)||isNaN(row.stock)){alert('اكتب الاسم والسعر والكمية');return}if(edit&&editHadV&&T.features&&T.features.perfume)row.variants=null}
+  if(T.features&&T.features.perfume)row.description=$('fd').value.trim()||null;
   $('save').disabled=true;
   try{
     row.image_url=fi.files[0]?await upImg(fi.files[0],T.id):oldImg;
@@ -141,7 +155,7 @@ $('addcat').onclick=()=>{
   const ex=[...$('fc').options].find(o=>o.value&&norm(o.value)===norm(n));if(ex){$('fc').value=ex.value;return}
   extraCats.push(n);try{localStorage.setItem('cats_'+T.id,JSON.stringify(extraCats))}catch(e){}fillCats(n);
 };
-$('ps').oninput=renderProds;$('pn').onchange=renderProds;$('os').oninput=renderOrders;
+$('ps').oninput=renderProds;$('fv').onchange=()=>togV();$('addv').onclick=()=>vrow();$('pn').onchange=renderProds;$('os').oninput=renderOrders;
 async function xlsxImages(buf,sheetName){
   const Z=await JSZip.loadAsync(buf),P=new DOMParser(),res={m:{},rich:Z.file(/xl\/richData\//).length>0};
   const rd=async p=>{const f=Z.file(p);return f?P.parseFromString(await f.async('string'),'application/xml'):null};

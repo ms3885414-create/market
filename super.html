@@ -28,8 +28,10 @@ async function gate(){
   <small>${t.orders} طلب — ${money(t.sales)}</small><div><a href="${E(link('index.html?s='+t.slug))}" target="_blank">رابط المتجر</a></div>
   ${t.code?`<div class="msg">كود دعوة صاحب المحل: <b>${E(t.code)}</b></div>`:'<small>صاحب المحل سجّل حسابه ✅</small>'}
   <label>تاريخ انتهاء الاشتراك</label><input type="date" value="${t.expires_at||''}" id="d_${t.id}">
-  <div class="row" style="margin-top:8px"><button class="btn" data-i="${t.id}" data-s="active">تفعيل / حفظ التاريخ</button><button class="btn d" data-i="${t.id}" data-s="suspended">إيقاف</button></div><div style="margin-top:8px"><button class="btn g" style="width:100%" data-o="${t.id}" data-n="${E(t.name)}">📋 طلبات المحل (${t.orders})</button></div></div>`).join('')||'<div class="msg">لا توجد محلات.</div>';
+  <div class="row" style="margin-top:8px"><button class="btn" data-i="${t.id}" data-s="active">تفعيل / حفظ التاريخ</button><button class="btn d" data-i="${t.id}" data-s="suspended">إيقاف</button></div><label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;color:var(--tx);font-size:14px"><input type="checkbox" data-f="${t.id}" style="width:auto" ${t.features&&t.features.perfume?'checked':''}> 🧴 وضع العطور (أحجام + صفحة تفاصيل بوصف)</label>
+  <div style="margin-top:8px"><button class="btn g" style="width:100%" data-o="${t.id}" data-n="${E(t.name)}">📋 طلبات المحل (${t.orders})</button></div></div>`).join('')||'<div class="msg">لا توجد محلات.</div>';
   $('list').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>showOrders(b.dataset.o,b.dataset.n));
+  $('list').querySelectorAll('[data-f]').forEach(c=>c.onchange=async()=>{const {error}=await sb.rpc('set_feature',{p_id:c.dataset.f,p_key:'perfume',p_on:c.checked});if(error){alert(error.message);c.checked=!c.checked}else alert(c.checked?'تم تفعيل وضع العطور للمحل ✅':'تم إيقاف وضع العطور للمحل')});
   $('list').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('set_status',{p_id:b.dataset.i,p_status:b.dataset.s,p_expires:$('d_'+b.dataset.i).value||null});alert(error?error.message:(b.dataset.s==='active'?'تم التفعيل وحفظ التاريخ ✅':'تم إيقاف المحل ⛔'));gate()});
 }
 async function showOrders(tid,title){
