@@ -129,7 +129,7 @@ async function loadOrders(){
 function renderOrders(){
   const qv=norm($('os').value);
   $('ords').innerHTML=ordersData.filter(o=>!qv||norm(o.customer_name).includes(qv)||String(o.customer_phone).includes(qv.replace(/\s/g,''))||o.id.startsWith(qv)).map(o=>`<div class="card"><div class="row"><b>${E(o.customer_name)} — ${E(o.customer_phone)}</b><span class="tag" style="flex:none">${E(o.status)}</span></div><small>${new Date(o.created_at).toLocaleString('ar-EG')} — ${E(o.customer_address)}</small><div>${o.order_items.map(i=>E(i.name)+' ×'+qtyText(i.quantity,i.unit)).join('، ')}</div>${o.note?'<small>ملاحظة: '+E(o.note)+'</small>':''}<div><b>${money(o.total_price)}</b></div><div class="row" style="margin-top:8px">${ST.map(s=>`<button class="btn g" data-o="${o.id}" data-s="${s}">${s}</button>`).join('')}</div></div>`).join('')||'<div class="msg">لا توجد طلبات.</div>';
-  $('ords').querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{await sb.from('orders').update({status:b.dataset.s}).eq('id',b.dataset.o);loadOrders();loadStats()});
+  $('ords').querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('orders').update({status:b.dataset.s}).eq('id',b.dataset.o);if(error)alert(error.message);loadOrders();loadStats();loadProds()});
 }
 $('ref').onclick=()=>{loadOrders();loadStats()};let live=false,pto,ot2,newN=0;
 function ding(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(()=>{o.frequency.value=660},170);setTimeout(()=>{o.stop();a.close()},400)}catch(e){}}
